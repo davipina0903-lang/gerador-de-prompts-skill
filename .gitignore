@@ -1,0 +1,17 @@
+# Variáveis de ambiente e segredos
+.env
+.env.*
+
+# Sistema operacional e OneDrive
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores e ferramentas locais
+.vscode/
+.idea/
+.claude/
+
+# Logs e temporários
+*.log
+*.tmp
