@@ -32,8 +32,19 @@ Em vez de escrever o prompt de um agente "de cabeça", você descreve o agente e
    | 5 — Guardrails | escopo, dados sensíveis, o que fazer quando não souber |
    | 6 — Formato de Saída | o formato exato da resposta, pensado para o próximo nó do n8n |
 
-4. confere o resultado pelos **3 Cs**: **Claro** (nada ambíguo), **Completo** (nada faltando) e **Controlado** (o agente sabe o que não fazer);
-5. entrega um resumo curto, o prompt num bloco de código pronto para copiar e **5 testes** para validar o agente antes de ativá-lo.
+4. adapta os blocos ao **tipo do agente**: conversacional, de tarefa ou redator;
+5. confere o resultado pelos **3 Cs**: **Claro** (nada ambíguo), **Completo** (nada faltando) e **Controlado** (o agente sabe o que não fazer);
+6. entrega um resumo curto, o prompt num bloco de código pronto para copiar e **5 testes** para validar o agente antes de ativá-lo.
+
+## Os três tipos de agente
+
+A skill descobre o tipo perguntando **quem lê a saída do agente**:
+
+| Quem lê a saída | Tipo | Exemplo |
+|---|---|---|
+| uma pessoa que responde na hora | conversacional | atendente no WhatsApp |
+| o próximo nó do fluxo | de tarefa | classificador de e-mails |
+| uma pessoa que recebe o texto pronto | redator (novo na v2) | e-mail de primeiro contato |
 
 ## Os dois modos
 
@@ -49,7 +60,7 @@ A skill fica na pasta [`gerador-de-prompts/`](gerador-de-prompts/SKILL.md). Copi
 No Windows (PowerShell), de dentro da pasta do repositório:
 
 ```powershell
-Copy-Item -Recurse gerador-de-prompts "$HOME\.claude\skills\"
+Copy-Item -Recurse -Force gerador-de-prompts "$HOME\.claude\skills\"
 ```
 
 No macOS ou Linux:
@@ -103,12 +114,29 @@ O agente lê texto escrito por qualquer pessoa que mande um e-mail. Alguém pode
 
 O formato de saída também ajuda: como a resposta só pode ser um JSON com quatro valores possíveis de `categoria`, qualquer resposta fora desse formato fica fácil de notar no fluxo, porque não corresponde a nenhuma saída do Switch.
 
+## Exemplo: redator de e-mails de prospecção
+
+O arquivo [`exemplos/redator-prospeccao.md`](exemplos/redator-prospeccao.md) mostra o tipo **redator**. As empresas citadas nele são fictícias.
+
+O agente recebe os dados de uma empresa por vez e devolve um JSON com `assunto`, `corpo`, `fato_usado` e `aviso`. Três cuidados fazem a diferença:
+
+- **Só fato confirmado entra no texto.** O agente separa o que foi conferido das anotações internas da planilha ("conferir", "talvez").
+- **Sem fato, sem e-mail.** Ele devolve um aviso dizendo o que falta, em vez de inventar.
+- **Regras e dados separados.** O prompt fixo fica no System Message, e os dados de cada empresa vão na mensagem do usuário. Para outra pessoa usar, basta trocar os dados do remetente.
+
 ---
 
 ## O que eu acrescentei ao método
 
 - **Contexto de n8n no Bloco 6:** o formato de saída é pensado para o nó que vem depois do AI Agent. Em geral, isso significa um JSON com campos fixos, para que o nó seguinte (um Switch, uma planilha, um envio de mensagem) leia sempre os mesmos campos. Se não estiver claro qual nó vem depois, a skill pergunta.
 - **Modo revisão:** além de criar prompts do zero, a skill avalia um prompt existente bloco por bloco, aponta o que falta e propõe a versão corrigida.
+- **Tipo redator (v2):** regras próprias para agentes que escrevem textos em nome de alguém, com revisão humana antes do envio.
+- **Prompt fixo e bloco variável (v2):** para agentes que rodam uma vez por item, a skill entrega as regras separadas dos dados.
+
+## Versões
+
+- **v2 (dezembro de 2026):** tipo redator, prompt fixo separado do bloco variável, proteção contra instruções em textos de terceiros e exemplo de prospecção.
+- **v1 (dezembro de 2026):** 6 blocos, modos criação e revisão e exemplo do classificador de e-mails.
 
 ## Créditos
 
